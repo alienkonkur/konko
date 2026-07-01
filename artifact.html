@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark">
+  <title>داشبورد کنکور</title>
+
+  <!-- Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <!-- Top bar (mobile/compact + quick actions) -->
+  <header class="topbar">
+    <button class="icon-btn" id="btnSidebar" aria-label="باز/بستن منو" title="منو">
+      <span class="icon icon-menu"></span>
+    </button>
+
+    <div class="topbar__title">
+      <div class="appmark">
+        <span class="appmark__dot"></span>
+        <span class="appmark__text">داشبورد کنکور</span>
+      </div>
+      <div class="topbar__meta">
+        <span class="chip chip--soft" id="iranDate">—</span>
+        <span class="chip" id="iranClock">—</span>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="chip chip--button" id="btnCommand" title="جستجو/فرمان‌ها (K)">
+        <span class="icon icon-search"></span>
+        <span class="hide-sm">جستجو</span>
+        <kbd class="kbd">K</kbd>
+      </button>
+
+      <button class="chip chip--button" id="btnTheme" title="تغییر تم">
+        <span class="icon icon-moon"></span>
+        <span class="hide-sm">تم</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__inner">
+        <div class="sidebar__profile card card--soft">
+          <div class="avatar">K</div>
+          <div class="profile__info">
+            <div class="profile__name">پنل شخصی</div>
+            <div class="profile__sub">تمرکز • استمرار • پیشرفت</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav__item is-active" data-route="dashboard">
+            <span class="icon icon-home"></span>
+            <span>داشبورد</span>
+            <span class="nav__hint">D</span>
+          </button>
+
+          <button class="nav__item" data-route="study">
+            <span class="icon icon-book"></span>
+            <span>مطالعه</span>
+            <span class="nav__hint">S</span>
+          </button>
+
+          <button class="nav__item" data-route="tests">
+            <span class="icon icon-check"></span>
+            <span>تست‌ها</span>
+            <span class="nav__hint">T</span>
+          </button>
+
+          <button class="nav__item" data-route="report">
+            <span class="icon icon-graph"></span>
+            <span>گزارش روزانه</span>
+            <span class="nav__hint">R</span>
+          </button>
+
+          <button class="nav__item" data-route="plan">
+            <span class="icon icon-calendar"></span>
+            <span>برنامه هفتگی</span>
+            <span class="nav__hint">P</span>
+          </button>
+
+          <div class="nav__divider"></div>
+
+          <button class="nav__item" data-route="settings">
+            <span class="icon icon-gear"></span>
+            <span>تنظیمات</span>
+            <span class="nav__hint">,</span>
+          </button>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="mini card">
+            <div class="mini__row">
+              <span class="muted">هدف امروز</span>
+              <span class="mini__value" id="goalText">—</span>
+            </div>
+            <div class="progress">
+              <div class="progress__bar" id="goalBar" style="width: 0%"></div>
+            </div>
+            <div class="mini__row mini__row--tiny">
+              <span class="muted">پیشرفت</span>
+              <span class="muted" id="goalPct">0%</span>
+            </div>
+          </div>
+
+          <div class="sidebar__credits muted">
+            داده‌ها روی همین دستگاه ذخیره می‌شوند.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop (for mobile sidebar) -->
+    <div class="backdrop" id="backdrop" hidden></div>
+
+    <!-- Main content -->
+    <main class="content">
+      <!-- Command palette (simple) -->
+      <div class="cmdk" id="cmdk" hidden>
+        <div class="cmdk__panel card">
+          <div class="cmdk__header">
+            <span class="icon icon-search"></span>
+            <input id="cmdkInput" class="cmdk__input" placeholder="جستجو… (مثلاً: مطالعه، گزارش، برنامه)" autocomplete="off" />
+            <button class="icon-btn" id="cmdkClose" aria-label="بستن">
+              <span class="icon icon-x"></span>
+            </button>
+          </div>
+          <div class="cmdk__list" id="cmdkList"></div>
+          <div class="cmdk__footer muted">
+            Enter: رفتن • Esc: بستن
+          </div>
+        </div>
+      </div>
+
+      <!-- ROUTE: Dashboard -->
+      <section class="page is-active" id="page-dashboard">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">داشبورد</h1>
+            <p class="sub">نمای کلی امروز و نزدیک‌ترین هدف‌ها</p>
+          </div>
+          <div class="page__headerActions">
+            <button class="btn btn--primary" id="btnQuickStudy">
+              <span class="icon icon-play"></span>
+              شروع مطالعه
+            </button>
+            <button class="btn" id="btnQuickAdd">
+              <span class="icon icon-plus"></span>
+              ثبت سریع
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid--3">
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-flag"></span>
+              <span>کنکور</span>
+              <span class="spacer"></span>
+              <span class="pill" id="konkurDateLabel">۳۰ مرداد</span>
+            </div>
+            <div class="big" id="konkurCountdown">—</div>
+            <div class="muted">تا روز کنکور</div>
+          </div>
+
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-flag"></span>
+              <span>امتحانات نهایی</span>
+              <span class="spacer"></span>
+              <span class="pill" id="finalDateLabel">۲۱ تیر</span>
+            </div>
+            <div class="big" id="finalCountdown">—</div>
+            <div class="muted">تا شروع نهایی‌ها</div>
+          </div>
+
+          <div class="card card--grad">
+            <div class="card__title">
+              <span class="icon icon-spark"></span>
+              <span>خلاصه امروز</span>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="stat__label">مطالعه</div>
+                <div class="stat__value"><span id="todayStudy">0</span><span class="unit">ساعت</span></div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">تست</div>
+                <div class="stat__value"><span id="todayTests">0</span><span class="unit">عدد</span></div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">استریک</div>
+                <div class="stat__value"><span id="streak">0</span><span class="unit">روز</span></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="calendar card card--soft" id="miniCalendar">
+              <!-- calendar injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-book"></span>
+              <span>پیشرفت مطالعه (۷ روز اخیر)</span>
+              <span class="spacer"></span>
+              <span class="pill pill--soft" id="study7dTotal">—</span>
+            </div>
+            <div class="chartShell">
+              <canvas id="studyChart" height="120"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-check"></span>
+              <span>پیشرفت تست (۷ روز اخیر)</span>
+              <span class="spacer"></span>
+              <span class="pill pill--soft" id="tests7dTotal">—</span>
+            </div>
+            <div class="chartShell">
+              <canvas id="testsChart" height="120"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUTE: Study -->
+      <section class="page" id="page-study">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">مطالعه</h1>
+            <p class="sub">ثبت ساعت مطالعه، کرنومتر با انتخاب درس، و نمودارها</p>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-plus"></span><span>ثبت دستی مطالعه</span>
+            </div>
+
+            <div class="form">
+              <div class="field">
+                <label>درس</label>
+                <select id="studySubject">
+                  <option>ریاضی</option><option>زیست</option><option>شیمی</option><option>فیزیک</option>
+                  <option>ادبیات</option><option>عربی</option><option>دینی</option><option>زبان</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>مدت (دقیقه)</label>
+                <input id="studyMinutes" type="number" min="1" placeholder="مثلاً 90" />
+              </div>
+
+              <div class="field">
+                <label>توضیح (اختیاری)</label>
+                <input id="studyNote" type="text" placeholder="مثلاً: فصل ۳، تست آموزشی" />
+              </div>
+
+              <div class="row">
+                <button class="btn btn--primary" id="addStudyBtn">
+                  <span class="icon icon-plus"></span>ثبت
+                </button>
+                <button class="btn btn--ghost" id="clearStudyBtn">پاکسازی</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-timer"></span><span>کرنومتر مطالعه (با درس)</span>
+              <span class="spacer"></span>
+              <span class="pill pill--soft" id="stopwatchSubjectPill">—</span>
+            </div>
+
+            <div class="stopwatch">
+              <div class="stopwatch__row">
+                <div class="field" style="flex:1">
+                  <label>درس</label>
+                  <select id="swSubject">
+                    <option>ریاضی</option><option>زیست</option><option>شیمی</option><option>فیزیک</option>
+                    <option>ادبیات</option><option>عربی</option><option>دینی</option><option>زبان</option>
+                  </select>
+                </div>
+
+                <div class="field" style="flex:1">
+                  <label>عنوان (اختیاری)</label>
+                  <input id="swTitle" type="text" placeholder="مثلاً: آزمون مبحثی" />
+                </div>
+              </div>
+
+              <div class="stopwatch__time" id="stopwatchTime">00:00:00</div>
+
+              <div class="row">
+                <button class="btn btn--primary" id="swStart">
+                  <span class="icon icon-play"></span>شروع
+                </button>
+                <button class="btn" id="swStop">
+                  <span class="icon icon-pause"></span>توقف
+                </button>
+                <button class="btn btn--ghost" id="swReset">
+                  <span class="icon icon-refresh"></span>ریست
+                </button>
+                <button class="btn" id="swSave">
+                  <span class="icon icon-plus"></span>ثبت به عنوان مطالعه
+                </button>
+              </div>
+
+              <div class="hint muted">
+                پیشنهاد: بعد از توقف، «ثبت» را بزن تا مدت زمان به مطالعه همان درس اضافه شود.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">
+            <span class="icon icon-list"></span><span>لاگ مطالعه (اخیر)</span>
+            <span class="spacer"></span>
+            <button class="btn btn--ghost btn--sm" id="exportStudyBtn">خروجی JSON</button>
+          </div>
+          <div class="table" id="studyLog"></div>
+        </div>
+      </section>
+
+      <!-- ROUTE: Tests -->
+      <section class="page" id="page-tests">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">تست‌ها</h1>
+            <p class="sub">ثبت تعداد تست‌ها به تفکیک درس و مشاهده روند</p>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="card">
+            <div class="card__title"><span class="icon icon-plus"></span><span>ثبت تست</span></div>
+            <div class="form">
+              <div class="field">
+                <label>درس</label>
+                <select id="testSubject">
+                  <option>ریاضی</option><option>زیست</option><option>شیمی</option><option>فیزیک</option>
+                  <option>ادبیات</option><option>عربی</option><option>دینی</option><option>زبان</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>تعداد</label>
+                <input id="testCount" type="number" min="1" placeholder="مثلاً 30" />
+              </div>
+              <div class="field">
+                <label>نوع (اختیاری)</label>
+                <select id="testType">
+                  <option value="آموزشی">آموزشی</option>
+                  <option value="زماندار">زماندار</option>
+                  <option value="مرور">مرور</option>
+                  <option value="آزمون">آزمون</option>
+                </select>
+              </div>
+              <div class="row">
+                <button class="btn btn--primary" id="addTestBtn">
+                  <span class="icon icon-plus"></span>ثبت
+                </button>
+                <button class="btn btn--ghost" id="clearTestsBtn">پاکسازی</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__title">
+              <span class="icon icon-graph"></span><span>نمودار تست (۷ روز اخیر)</span>
+              <span class="spacer"></span>
+              <span class="pill pill--soft" id="testsBreakdown">—</span>
+            </div>
+            <div class="chartShell">
+              <canvas id="testsByDayChart" height="140"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">
+            <span class="icon icon-list"></span><span>لاگ تست‌ها (اخیر)</span>
+            <span class="spacer"></span>
+            <button class="btn btn--ghost btn--sm" id="exportTestsBtn">خروجی JSON</button>
+          </div>
+          <div class="table" id="testsLog"></div>
+        </div>
+      </section>
+
+      <!-- ROUTE: Report -->
+      <section class="page" id="page-report">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">گزارش عملکرد روزانه</h1>
+            <p class="sub">برای هر درس: مطالعه، تست، نمونه‌سوال، کلاس</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">
+            <span class="icon icon-graph"></span><span>ثبت/ویرایش گزارش امروز</span>
+            <span class="spacer"></span>
+            <span class="pill pill--soft" id="reportDatePill">—</span>
+          </div>
+
+          <div class="reportGrid" id="reportGrid"></div>
+
+          <div class="row row--wrap">
+            <button class="btn btn--primary" id="saveReportBtn">
+              <span class="icon icon-check"></span>ذخیره گزارش
+            </button>
+            <button class="btn btn--ghost" id="exportReportBtn">خروجی JSON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUTE: Plan -->
+      <section class="page" id="page-plan">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">برنامه هفتگی</h1>
+            <p class="sub">برنامه ثابت یا هفتگی‌ات را اینجا نگه دار</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">
+            <span class="icon icon-calendar"></span><span>برنامه</span>
+            <span class="spacer"></span>
+            <button class="btn btn--ghost btn--sm" id="clearPlanBtn">پاکسازی</button>
+          </div>
+          <div class="weekGrid" id="weekGrid"></div>
+          <div class="row">
+            <button class="btn btn--primary" id="savePlanBtn">
+              <span class="icon icon-check"></span>ذخیره برنامه
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUTE: Settings -->
+      <section class="page" id="page-settings">
+        <div class="page__header">
+          <div>
+            <h1 class="h1">تنظیمات</h1>
+            <p class="sub">هدف‌ها، خروجی/ورودی داده‌ها، و شخصی‌سازی</p>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="card">
+            <div class="card__title"><span class="icon icon-target"></span><span>هدف روزانه</span></div>
+
+            <div class="form">
+              <div class="field">
+                <label>هدف مطالعه (دقیقه)</label>
+                <input id="goalStudy" type="number" min="0" placeholder="مثلاً 240" />
+              </div>
+              <div class="field">
+                <label>هدف تست (تعداد)</label>
+                <input id="goalTests" type="number" min="0" placeholder="مثلاً 120" />
+              </div>
+
+              <div class="row">
+                <button class="btn btn--primary" id="saveGoalsBtn">
+                  <span class="icon icon-check"></span>ذخیره
+                </button>
+                <button class="btn btn--ghost" id="resetAllBtn">
+                  <span class="icon icon-trash"></span>ریست همه داده‌ها
+                </button>
+              </div>
+
+              <div class="hint muted">
+                ریست همه داده‌ها، LocalStorage را پاک می‌کند.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__title"><span class="icon icon-cloud"></span><span>پشتیبان‌گیری</span></div>
+
+            <div class="form">
+              <div class="row row--wrap">
+                <button class="btn" id="exportAllBtn">
+                  <span class="icon icon-download"></span>خروجی کامل (JSON)
+                </button>
+                <label class="btn btn--ghost" for="importFile">
+                  <span class="icon icon-upload"></span>ورود داده (JSON)
+                </label>
+                <input id="importFile" type="file" accept="application/json" hidden />
+              </div>
+              <div class="hint muted">
+                پیشنهاد: هفته‌ای یکبار خروجی بگیر.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card--soft">
+          <div class="card__title"><span class="icon icon-info"></span><span>نکته</span></div>
+          <p class="muted">
+            این وب‌اپ بدون سرور کار می‌کند و اطلاعات روی همین دستگاه ذخیره می‌شود. اگر مرورگر را پاک‌سازی کنی، داده‌ها هم حذف می‌شوند.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer muted">
+        ساخته‌شده برای تمرکز و پیشرفت • نسخه‌ی محلی (LocalStorage)
+      </footer>
+    </main>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
